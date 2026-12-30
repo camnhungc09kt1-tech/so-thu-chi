@@ -1,1 +1,12 @@
-# so-thu-chi
+# Sổ thu chi
+
+App ghi thu chi cá nhân, lưu ngay trong trình duyệt của máy, dùng được khi không có mạng.
+
+Mở app: https://camnhungc09kt1-tech.github.io/so-thu-chi/
+
+- iPhone: mở bằng Safari, bấm Chia sẻ, chọn "Thêm vào Màn hình chính" rồi ghi sổ trong app đó.
+- Android: mở bằng Chrome, bấm "Cài vào máy" ở cuối trang.
+
+Dữ liệu chỉ nằm trên máy của người dùng. Dùng nút "Sao lưu" thường xuyên và đừng đưa tệp sao lưu lên kho này, vì kho là công khai.
+
+Khi sửa app, đổi số phiên bản `V` trong `sw.js` để các máy tải bản mới.

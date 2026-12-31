@@ -99,6 +99,7 @@ dialog form{display:grid;gap:14px}.top{display:flex;justify-content:space-betwee
 @media(max-width:640px){body{padding-bottom:66px}header{justify-content:space-between}nav{position:fixed;z-index:5;inset:auto 0 0;background:var(--bg);color:var(--ink);border-top:1.5px solid var(--line);padding:5px 8px;display:grid;grid-template-columns:repeat(3,1fr) 56px}nav a{flex-direction:column;gap:0;justify-content:center;font-size:13px;padding:2px}nav a[aria-current]{background:var(--tint);color:var(--ink)}nav button{margin:0;padding:0;justify-content:center}nav button span{display:none}#toast{bottom:78px}.bud{grid-template-columns:40px minmax(0,1fr) 122px}.den{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .band{padding-top:env(safe-area-inset-top)}#bar:not([hidden]){padding-top:env(safe-area-inset-top)}#bar:not([hidden])+.band{padding-top:0}.wrap{padding-left:max(16px,4vw,env(safe-area-inset-left));padding-right:max(16px,4vw,env(safe-area-inset-right))}
+@media(display-mode:standalone){header{padding-top:24px}}
 #keep{border-top:1.5px solid var(--line);padding-block:20px 40px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}#keep p{max-width:60ch}#keep div{display:flex;flex-wrap:wrap;gap:8px}
 @media(max-width:640px){body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}#keep{padding-bottom:110px}nav{padding-bottom:calc(5px + env(safe-area-inset-bottom))}#toast{bottom:calc(78px + env(safe-area-inset-bottom))}}
 #lock{min-height:100dvh;background:var(--band);color:var(--onband);display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-left))}
@@ -115,7 +116,7 @@ body.locked{padding-bottom:0}body.locked>:not(#lock):not(script){display:none!im
 <div class="month"><button id="prev" aria-label="Tháng trước"></button><span id="mon" aria-live="polite"></span><button id="next" aria-label="Tháng sau"></button></div>
 <nav aria-label="Mục chính"><a href="#so"></a><a href="#thong-ke"></a><a href="#ngan-sach"></a><button class="main" id="new" aria-label="Ghi khoản mới"></button></nav></header>
 <div class="hero" id="hero"><div class="say">
-<p id="balL">Tiêu được</p><p class="num" id="bal"></p>
+<p id="balL">Tiền còn lại</p><p class="num" id="bal"></p>
 <div class="sum"><span>Thu trong tháng <b id="sIn"></b></span><span>Chi trong tháng <b id="sOut"></b></span><span id="per"></span></div>
 <div class="pots" id="pots"></div><div class="acts"><button id="mv"></button><button id="adj"></button></div>
 <form id="quick"><input id="q" aria-label="Ghi nhanh một khoản" placeholder="Ghi nhanh: cà phê 35k" autocomplete="off" enterkeyhint="done"><button class="main">Ghi</button></form>
@@ -239,7 +240,7 @@ function draw(){
  const bar=demo?['Đang xem dữ liệu mẫu, thay đổi ở đây không được lưu.','Về sổ của tôi']:phase==='off'?['Trình duyệt đang chặn lưu dữ liệu. Hãy tắt chế độ ẩn danh rồi mở lại.','Xem thử dữ liệu mẫu']:notice();
  $('bar').hidden=!bar;if(bar){$('barT').textContent=bar[0];$('barB').textContent=bar[1];$('barB').hidden=!bar[1]}
  if(v==='so'){
-  $('bal').innerHTML=esc((B<0?'−':'')+fmt(Math.abs(B)))+' <small>đ</small>';$('balL').textContent=(B<0?'Đang âm':'Tiêu được')+(cur?'':` cuối ${mName(mon).toLowerCase()}`);$('pots').innerHTML=WK.map(w=>`<button data-w="${w}" aria-pressed="${wf===w}">${W[w][0]}<b>${(bs[w]<0?'−':'')+(Math.abs(bs[w])>=1e9?short(Math.abs(bs[w])):fmt(Math.abs(bs[w])))}</b></button>`).join('');$('sIn').textContent=vnd(I);$('sOut').textContent=vnd(O);
+  $('bal').innerHTML=esc((B<0?'−':'')+fmt(Math.abs(B)))+' <small>đ</small>';$('balL').textContent=(B<0?'Tiền còn lại đang âm':'Tiền còn lại')+(cur?'':` cuối ${mName(mon).toLowerCase()}`)+' (tiền mặt + tài khoản)';$('pots').innerHTML=WK.map(w=>`<button data-w="${w}" aria-pressed="${wf===w}">${W[w][0]}<b>${(bs[w]<0?'−':'')+(Math.abs(bs[w])>=1e9?short(Math.abs(bs[w])):fmt(Math.abs(bs[w])))}</b></button>`).join('');$('sIn').textContent=vnd(I);$('sOut').textContent=vnd(O);
   const left=dim(mon)-new Date().getDate()+1;$('per').textContent=cur&&B>0&&left>1?`Mỗi ngày còn tiêu được ${short(Math.floor(B/left/1e3)*1e3)} trong ${left} ngày`:'';
   wallet(B);list(l,any);side(l,O,cur);$('csv').hidden=!down||!l.length}
  if(v==='thong-ke')stats(l,O);if(v==='ngan-sach'&&!$('buds').contains(document.activeElement))buds(l);

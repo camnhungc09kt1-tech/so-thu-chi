@@ -97,7 +97,14 @@ dialog form{display:grid;gap:14px}.top{display:flex;justify-content:space-betwee
 .band{padding-top:env(safe-area-inset-top)}#bar:not([hidden]){padding-top:env(safe-area-inset-top)}#bar:not([hidden])+.band{padding-top:0}.wrap{padding-left:max(16px,4vw,env(safe-area-inset-left));padding-right:max(16px,4vw,env(safe-area-inset-right))}
 #keep{border-top:1.5px solid var(--line);padding-block:20px 40px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}#keep p{max-width:60ch}#keep div{display:flex;flex-wrap:wrap;gap:8px}
 @media(max-width:640px){body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}nav{padding-bottom:calc(5px + env(safe-area-inset-bottom))}#toast{bottom:calc(78px + env(safe-area-inset-bottom))}}
+#lock{min-height:100dvh;background:var(--band);color:var(--onband);display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-left))}
+#lock form,#pinF{display:grid;gap:14px}#lock>div{width:min(360px,100%);display:grid;gap:14px}#lock img{width:112px;height:112px;margin-left:-22px;mix-blend-mode:normal;border-radius:24px}
+#lock input,#pinF input{font-size:22px;letter-spacing:.2em;min-height:54px}#lock .main{min-height:50px}#lock details p{margin:6px 0 10px}#lock summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline}
+#lock .line{border-color:currentColor}.bad{min-height:1.5em;font-size:14px;font-weight:600}#pinF label{font-size:14px;color:var(--soft)}#pinF input{color:var(--ink);margin-top:4px}
+body.locked{padding-bottom:0}body.locked>:not(#lock):not(script){display:none!important}
 </style></head><body>
+<div id="lock" hidden><div><form id="lockF"><h1>Sổ đang khóa</h1><input type="text" value="Sổ thu chi" autocomplete="username" hidden><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" aria-label="Mã PIN" placeholder="Mã PIN"><button class="main" id="unl">Mở sổ</button><p class="bad" id="pinE" role="alert"></p></form>
+<details><summary>Quên mã PIN?</summary><p>Không có cách lấy lại mã. Bạn chỉ có thể xóa sổ trên máy này để bắt đầu lại. Nếu có bản sao lưu tạo trước khi đặt mã, hoặc nhớ mã của bản đó, bạn vẫn khôi phục được.</p><button class="line" id="wipe">Xóa sổ trên máy này</button></details></div></div>
 <div id="bar" role="status" hidden><div class="wrap"><span id="barT"></span><button id="barB"></button></div></div>
 <div class="band"><div class="wrap">
 <header><b>Sổ thu chi</b>
@@ -119,7 +126,7 @@ dialog form{display:grid;gap:14px}.top{display:flex;justify-content:space-betwee
 <section id="vTk" hidden><div class="grid2" style="row-gap:44px"><div><h2>Chi theo danh mục</h2><div id="byCat"></div></div><div><h2>Sáu tháng gần đây</h2><div id="six"></div></div></div></section>
 <section id="vNs" hidden><p class="muted">Hạn mức áp dụng cho mọi tháng. Để trống nếu không muốn giới hạn. Gõ được 500k hoặc 1tr5.</p><div class="grid2" id="buds"></div></section>
 </main>
-<footer class="wrap"><div id="keep"><p class="muted">Sổ chỉ nằm trong trình duyệt của máy này. <span id="last"></span></p><div><button class="main" id="bk">Sao lưu</button><button class="line" id="rs">Khôi phục</button><button class="line" id="inst" hidden>Cài vào máy</button><input type="file" id="file" accept=".json,application/json" hidden></div></div></footer>
+<footer class="wrap"><div id="keep"><p class="muted">Sổ chỉ nằm trong trình duyệt của máy này. <span id="last"></span></p><div><button class="main" id="bk">Sao lưu</button><button class="line" id="rs">Khôi phục</button><button class="line" id="pinB" hidden></button><button class="line" id="lockB" hidden>Khóa ngay</button><button class="line" id="inst" hidden>Cài vào máy</button><input type="file" id="file" accept=".json,application/json" hidden></div></div></footer>
 <dialog id="dlg" aria-labelledby="dT"><form id="f" novalidate>
 <div class="top"><h2 id="dT"></h2><button type="button" class="x" id="close" aria-label="Đóng"></button></div>
 <div class="seg" id="kind"><button type="button" data-k="chi" style="flex:1">Khoản chi</button><button type="button" data-k="thu" style="flex:1">Khoản thu</button></div>
@@ -129,6 +136,9 @@ dialog form{display:grid;gap:14px}.top{display:flex;justify-content:space-betwee
 <div class="two"><label>Ghi chú<input id="memo" maxlength="120" autocomplete="off"></label><label>Ngày<input id="date" type="date"></label></div>
 <div class="end"><button type="button" class="line" id="del">Xóa</button><button class="main" id="save">Lưu</button></div>
 </form></dialog>
+<dialog id="pinD" aria-labelledby="pinT"><form id="pinF" novalidate><div class="top"><h2 id="pinT"></h2><button type="button" class="x" id="pinX" aria-label="Đóng"></button></div><p id="pinP"></p>
+<input type="text" value="Sổ thu chi" autocomplete="username" hidden><label id="p0L">Mã PIN hiện tại<input id="p0" type="password" inputmode="numeric" autocomplete="current-password"></label><label id="p1L">Mã PIN mới, từ 6 số<input id="p1" type="password" inputmode="numeric" autocomplete="new-password"></label><label id="p2L">Nhập lại mã mới<input id="p2" type="password" inputmode="numeric" autocomplete="new-password"></label>
+<p class="bad" id="pErr" role="alert" style="color:var(--over)"></p><div class="end"><button type="button" class="line" id="pinOff">Bỏ mã PIN</button><button class="main" id="pinS"></button></div></form></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
 {
@@ -171,7 +181,7 @@ const tot=(l,t)=>l.reduce((s,x)=>s+(x.t===t?x.a:0),0);
 const Q={};
 const upsert=(id,patch)=>Q[id]=(Q[id]||Promise.resolve()).catch(()=>{}).then(async()=>{const r=col.doc(id);try{await r.update(patch)}catch(e){if(e?.code!=='invalid_argument')throw e;const g=await r.get();if(g.exists||g.metadata.fromCache)throw e;await r.set(patch)}});
 const fail=e=>toast(e?.code==='quota_exceeded'?'Sổ đã đầy, chưa lưu được. Hãy xóa bớt khoản cũ.':'Chưa lưu được. Trình duyệt đang chặn hoặc bộ nhớ đã đầy.');
-const can=()=>{if(demo||col)return true;toast(phase==='load'?'Sổ đang mở, thử lại sau vài giây.':'Trình duyệt đang chặn lưu dữ liệu. Hãy tắt chế độ ẩn danh rồi mở lại.');return false};
+const can=()=>{if(demo||col)return true;toast(phase==='load'||phase==='lock'?'Sổ đang mở, thử lại sau vài giây.':'Trình duyệt đang chặn lưu dữ liệu. Hãy tắt chế độ ẩn danh rồi mở lại.');return false};
 const put=async(id,it,old)=>{ // it=null là xóa
  const ops=[];if(old&&(!it||ym(old.d)!==ym(it.d)))ops.push([ym(old.d),null]);if(it)ops.unshift([ym(it.d),it]);
  if(demo){for(const[m,v]of ops)(demo.months[m]??={})[id]=v;draw();return}
@@ -205,7 +215,7 @@ function draw(){
  if(v==='so'){
   $('bal').innerHTML=esc((B<0?'−':'')+fmt(Math.abs(B)))+' <small>đ</small>';$('balL').textContent=B<0?'Đã chi quá số thu trong tháng':'Còn lại trong tháng';$('sIn').textContent=vnd(I);$('sOut').textContent=vnd(O);
   const left=dim(mon)-new Date().getDate()+1;$('per').textContent=cur&&B>0?`Mỗi ngày còn tiêu được ${short(Math.floor(B/left/1e3)*1e3)} trong ${left} ngày`:'';
-  $('last').textContent=lastText();wallet(B);list(l,any);side(l,O,cur);$('csv').hidden=!down||!l.length}
+  wallet(B);list(l,any);side(l,O,cur);$('csv').hidden=!down||!l.length}
  if(v==='thong-ke')stats(l,O);if(v==='ngan-sach'&&!$('buds').contains(document.activeElement))buds(l);
 }
 function list(l,any){
@@ -275,12 +285,56 @@ function sample(){const months={},now=today(),m0=ym(now);let k=0;const add=(m,d,
 // lưu trên máy (localStorage), cùng cách gọi như một kho tài liệu
 const KEY='so-thu-chi/v1',BK='so-thu-chi/sao-luu';
 const obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
-const readAll=()=>{const t=localStorage.getItem(KEY);return t?JSON.parse(t):{}};
 const merge=(a,p)=>{for(const k in p)obj(p[k])?merge(obj(a[k])?a[k]:a[k]={},p[k]):a[k]=p[k];return a};
-const load=()=>{const D=readAll(),m={};for(const id in D)if(id.startsWith('m-'))m[id.slice(2)]=D[id].items||{};store={months:m,budgets:D.settings?.budgets||{}};draw()};
-const save=D=>{localStorage.setItem(KEY,JSON.stringify(D));load()};
-const local={doc:id=>({update:async p=>save(merge(readAll(),{[id]:p}))})};
-addEventListener('storage',e=>{if(e.key===KEY||e.key===null)load()});
+
+// Mã PIN: PBKDF2 tạo khóa AES-GCM. Có EK nghĩa là sổ đã mã hóa, khóa chỉ nằm trong bộ nhớ.
+const EK='so-thu-chi/khoa',ITER=600000,sub=self.crypto?.subtle;let key=null,salt='';
+const b64=u=>{let t='';for(const b of new Uint8Array(u))t+=String.fromCharCode(b);return btoa(t)},ub=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const derive=async(pin,sl,it)=>sub.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:ub(sl),iterations:it},await sub.importKey('raw',new TextEncoder().encode(pin.normalize('NFC')),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+const seal=async(D,k,sl)=>{const iv=rnd(12);return{salt:sl,iter:ITER,iv:b64(iv),ct:b64(await sub.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(D))))}};
+const unseal=async(e,k)=>JSON.parse(new TextDecoder().decode(await sub.decrypt({name:'AES-GCM',iv:ub(e.iv)},k,ub(e.ct))));
+const env=()=>{const t=localStorage.getItem(EK);return t?JSON.parse(t):null},plain=()=>{const t=localStorage.getItem(KEY);return t?JSON.parse(t):{}};
+const readAll=async()=>{const e=env();if(!e)return plain();if(!key||e.salt!==salt)throw Error('khóa');return unseal(e,key)};
+const show=D=>{const m={};for(const id in D)if(id.startsWith('m-'))m[id.slice(2)]=D[id].items||{};store={months:m,budgets:D.settings?.budgets||{}};draw()};
+const write=async D=>{if(env()){const k=key,sl=salt;if(!k)throw Error('khóa');localStorage.setItem(EK,JSON.stringify(await seal(D,k,sl)))}else localStorage.setItem(KEY,JSON.stringify(D));if(phase==='on')show(D)};
+// mọi lần đọc rồi ghi chạy lần lượt, kể cả khi mở nhiều tab
+let tail=Promise.resolve();const one=fn=>tail=tail.catch(()=>{}).then(()=>navigator.locks?navigator.locks.request('so-thu-chi',fn):fn());
+const load=()=>one(async()=>{const e=env();if(e&&(!key||e.salt!==salt))return lock();show(await readAll())});
+const local={doc:id=>({update:p=>one(async()=>write(merge(await readAll(),{[id]:p})))})};
+addEventListener('storage',e=>{if([KEY,EK,null].includes(e.key)&&phase!=='lock')load().catch(()=>{});else if(phase==='lock'&&!env())location.reload()});
+function lock(){key=null;salt='';col=null;demo=null;edit=null;phase='lock';store={months:{},budgets:{}};for(const d of['dlg','pinD'])if($(d).open)$(d).close();
+ for(const i of['amt','memo','q','s','p0','p1','p2','pin'])$(i).value='';for(const i of['hint','toast','list','side','byCat','six','buds','findH','findP','pinE'])$(i).textContent='';$('toast').hidden=true;
+ draw();$('list').textContent='';document.body.classList.add('locked');$('lock').hidden=false;$('pin').focus()}
+const TRY='so-thu-chi/thu-ma',tries=()=>{try{return JSON.parse(localStorage.getItem(TRY))||{n:0,t:0}}catch{return{n:0,t:0}}};
+const waitS=()=>{const x=tries();return x.n>=5?Math.ceil((x.t+30000-Date.now())/1e3):0};
+$('lockF').onsubmit=async e=>{e.preventDefault();const v=$('pin').value,w=waitS();if(!v)return;if(w>0&&w<=30){$('pinE').textContent=`Sai nhiều lần. Thử lại sau ${w} giây.`;return}
+ $('unl').disabled=true;$('pinE').textContent='Đang mở…';try{const en=env();if(!en){location.reload();return}const k=await derive(v,en.salt,en.iter);let D;try{D=await unseal(en,k)}catch{const x=tries();localStorage.setItem(TRY,JSON.stringify({n:x.n+1,t:Date.now()}));$('pinE').textContent='Mã PIN chưa đúng.';$('pin').select();return}
+  localStorage.removeItem(TRY);key=k;salt=en.salt;
+  if(localStorage.getItem(KEY))await one(async()=>{D=merge(plain(),await readAll());await write(D);localStorage.removeItem(KEY)});
+  $('pin').value='';$('pinE').textContent='';$('lock').hidden=true;document.body.classList.remove('locked');col=local;phase='on';last=Date.now();await load()
+ }catch{$('pinE').textContent='Chưa mở được sổ. Hãy tải lại trang.'}finally{$('unl').disabled=false}};
+let sure=false;$('wipe').onclick=()=>{if(!sure){sure=true;$('wipe').textContent='Bấm lần nữa để xóa hẳn sổ';setTimeout(()=>{sure=false;$('wipe').textContent='Xóa sổ trên máy này'},6000);return}for(const k of[KEY,EK,TRY,BK])localStorage.removeItem(k);location.reload()};
+// tự khóa sau 2 phút rời app hoặc 5 phút không chạm
+let last=Date.now(),hid=0;for(const t of['pointerdown','keydown','scroll'])addEventListener(t,()=>last=Date.now(),{passive:true,capture:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else if(key&&hid&&Date.now()-hid>120000)lock()});
+setInterval(()=>{if(key&&(Date.now()-last>300000||(document.hidden&&hid&&Date.now()-hid>120000)))lock()},5000);
+$('lockB').onclick=lock;$('pinX').innerHTML=ic('x');$('pinX').onclick=()=>$('pinD').close();
+
+// một hộp thoại cho: đặt mã, đổi mã, nhập mã của bản sao lưu
+let pinMode='',bkEnv=null;
+function pinOpen(m){pinMode=m;const f=m==='file';$('pinT').textContent=f?'Bản sao lưu có mã PIN':m==='new'?'Đặt mã PIN':'Đổi mã PIN';$('pinP').textContent=f?'Nhập mã PIN bạn dùng lúc tạo bản sao lưu này.':m==='new'?'Mỗi lần mở app sẽ hỏi mã này. Quên mã thì không ai lấy lại được sổ, nên hãy ghi mã ra chỗ an toàn. Bản sao lưu mới cũng cần mã này để mở.':'Các bản sao lưu cũ vẫn mở bằng mã cũ.';
+ $('p0L').hidden=m==='new';$('p0L').firstChild.data=f?'Mã PIN của bản sao lưu':'Mã PIN hiện tại';$('p1L').hidden=$('p2L').hidden=f;$('pinOff').hidden=m!=='change';$('pinS').textContent=f?'Khôi phục':m==='new'?'Đặt mã PIN':'Đổi mã PIN';for(const i of['p0','p1','p2'])$(i).value='';$('pErr').textContent='';$('pinD').showModal();$(m==='new'?'p1':'p0').focus()}
+$('pinB').onclick=()=>{if(demo){toast('Hãy về sổ của bạn trước khi đặt mã PIN.');return}if(phase==='on')pinOpen(env()?'change':'new')};
+const isPin=async v=>{const e=env();try{await unseal(e,await derive(v,e.salt,e.iter));return true}catch{return false}};
+const busy=async fn=>{if($('pinS').disabled)return;$('pinS').disabled=$('pinOff').disabled=true;$('pErr').textContent='Đang xử lý…';try{const m=await fn();$('pErr').textContent=m||''}catch{$('pErr').textContent='Chưa làm được. Sổ của bạn vẫn giữ nguyên, hãy thử lại.'}finally{$('pinS').disabled=$('pinOff').disabled=false}};
+$('pinF').onsubmit=e=>{e.preventDefault();busy(async()=>{const a=$('p0').value,n=$('p1').value;
+ if(pinMode==='file'){let D;try{D=await unseal(bkEnv,await derive(a,bkEnv.salt,bkEnv.iter))}catch{return'Mã PIN chưa đúng với bản sao lưu này.'}$('pinD').close();await restore(D);return}
+ if(n.length<6)return'Mã PIN cần ít nhất 6 số.';if(/^(.)\1+$/.test(n)||'01234567890'.includes(n)||'09876543210'.includes(n))return'Mã này quá dễ đoán. Hãy chọn mã khác.';if(n!==$('p2').value)return'Hai lần nhập chưa giống nhau.';
+ if(pinMode==='change'&&!await isPin(a))return'Mã PIN hiện tại chưa đúng.';
+ const sl=b64(rnd(16)),k=await derive(n,sl,ITER);await one(async()=>{const D=await readAll(),x=await seal(D,k,sl);if(JSON.stringify(await unseal(x,k))!==JSON.stringify(D))throw 0;localStorage.setItem(EK,JSON.stringify(x));localStorage.removeItem(KEY);key=k;salt=sl});
+ const ch=pinMode==='change';$('pinD').close();draw();toast(ch?'Đã đổi mã PIN. Hãy sao lưu lại bằng mã mới.':'Đã đặt mã PIN và mã hóa sổ.',[['Sao lưu',backup]])})};
+$('pinOff').onclick=()=>busy(async()=>{if(!await isPin($('p0').value))return'Nhập đúng mã PIN hiện tại để bỏ mã.';await one(async()=>{const D=await readAll();localStorage.setItem(KEY,JSON.stringify(D));localStorage.removeItem(EK);key=null;salt=''});$('pinD').close();draw();toast('Đã bỏ mã PIN. Sổ không còn được mã hóa.')});
+const pinUI=()=>{const e=phase==='on'&&!!env();$('pinB').hidden=!sub||phase!=='on';$('pinB').textContent=e?'Đổi hoặc bỏ mã PIN':'Đặt mã PIN';$('lockB').hidden=!e};
 
 // tệp: iPhone mở bảng chia sẻ (Lưu vào Tệp), máy khác tải xuống
 const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -292,26 +346,30 @@ const count=()=>Object.values(store.months).reduce((n,m)=>n+Object.values(m).fil
 const lastBk=()=>{try{return JSON.parse(localStorage.getItem(BK))}catch{return null}};
 const lastText=()=>{const b=lastBk();return b?.at?'Sao lưu gần nhất: '+new Date(b.at).toLocaleDateString('vi-VN')+'.':'Chưa sao lưu lần nào.'};
 let hideBar=false;
-function notice(){if(hideBar||phase!=='on')return null;if(iosWeb())return['Trên iPhone, hãy bấm Chia sẻ rồi chọn Thêm vào Màn hình chính, và ghi sổ trong app đó. Sổ mở trong Safari có thể bị xóa sau 7 ngày không dùng.','Đã hiểu'];
+function notice(){pinUI();$('last').textContent=lastText();if(hideBar||phase!=='on')return null;if(iosWeb())return['Trên iPhone, hãy bấm Chia sẻ rồi chọn Thêm vào Màn hình chính, và ghi sổ trong app đó. Sổ mở trong Safari có thể bị xóa sau 7 ngày không dùng.','Đã hiểu'];
  const b=lastBk(),n=count();return n>=15&&(!b?.at||Date.now()-b.at>30*864e5)?['Đã lâu chưa sao lưu sổ. Lưu một bản để không mất khi đổi máy.','Sao lưu']:null}
 async function backup(){try{if(!count()&&!Object.keys(store.budgets).length){toast('Sổ của bạn đang trống, chưa có gì để sao lưu.');return}
- if(await saveFile(`so-thu-chi-${today()}.json`,JSON.stringify({app:'so-thu-chi',v:1,at:Date.now(),data:readAll()}),'application/json')){localStorage.setItem(BK,JSON.stringify({at:Date.now()}));toast('Đã tạo bản sao lưu. Hãy cất tệp ở nơi khác, như Drive hoặc iCloud.');draw()}}catch{toast('Chưa tạo được bản sao lưu. Hãy thử lại.')}}
+ if(await saveFile(`so-thu-chi-${today()}.json`,JSON.stringify(env()?{app:'so-thu-chi',v:2,at:Date.now(),enc:env()}:{app:'so-thu-chi',v:1,at:Date.now(),data:plain()}),'application/json')){localStorage.setItem(BK,JSON.stringify({at:Date.now()}));toast('Đã tạo bản sao lưu. Hãy cất tệp ở nơi khác, như Drive hoặc iCloud.');draw()}}catch{toast('Chưa tạo được bản sao lưu. Hãy thử lại.')}}
 $('bk').onclick=backup;$('rs').onclick=()=>{if(phase==='on')$('file').click();else can()};
 const okItem=x=>obj(x)&&Object.hasOwn(C,x.t)&&Number.isFinite(x.a)&&x.a>0&&/^\d{4}-\d\d-\d\d$/.test(x.d);
 $('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;let j;
- try{j=JSON.parse(await f.text());if(j.app!=='so-thu-chi'||!obj(j.data))throw 0}catch{toast('Tệp này không phải bản sao lưu của Sổ thu chi.');return}
- try{const old=localStorage.getItem(KEY),D=readAll(),have=new Set(Object.values(D).flatMap(d=>Object.entries(d.items||{}).filter(([,v])=>v).map(([k])=>k)));let n=0;
+ try{j=JSON.parse(await f.text());const x=j.enc;if(j.app!=='so-thu-chi'||!(obj(j.data)||(obj(x)&&[x.salt,x.iv,x.ct].every(t=>typeof t==='string')&&x.iter>=1e5&&x.iter<=5e6)))throw 0}catch{toast('Tệp này không phải bản sao lưu của Sổ thu chi.');return}
+ if(j.data)return restore(j.data);if(!sub){toast('Trình duyệt này không mở được bản sao lưu có mã PIN.');return}
+ if(key&&j.enc.salt===salt){let D;try{D=await unseal(j.enc,key)}catch{toast('Bản sao lưu bị hỏng, không đọc được.');return}return restore(D)}
+ bkEnv=j.enc;pinOpen('file')};
+const restore=async data=>{try{await one(async()=>{const old=await readAll(),D=structuredClone(old),have=new Set(Object.values(D).flatMap(d=>Object.entries(d.items||{}).filter(([,v])=>v).map(([k])=>k)));let n=0;
  // chỉ thêm khoản còn thiếu, không ghi đè khoản đang có
- for(const id in j.data){if(!/^m-\d{4}-\d\d$/.test(id)||!obj(j.data[id]?.items))continue;for(const[k,v]of Object.entries(j.data[id].items))if(okItem(v)&&!have.has(k)&&!['__proto__','constructor'].includes(k)){const m='m-'+ym(v.d);((D[m]??={}).items??={})[k]={t:v.t,a:v.a,c:String(v.c),n:String(v.n||'').slice(0,120),d:v.d,at:+v.at||0};n++}}
- const jb=j.data.settings?.budgets;let nb=0;if(obj(jb)){const b=(D.settings??={}).budgets??={};for(const[k]of C.chi)if(!(b[k]>0)&&Number.isFinite(jb[k])&&jb[k]>0){b[k]=jb[k];nb++}}
- demo=null;if(!n&&!nb){load();toast('Sổ đã có đủ mọi khoản trong bản sao lưu này.');return}save(D);
- toast(`Đã khôi phục ${n} khoản`+(nb?` và ${nb} hạn mức`:''),[['Hoàn tác',()=>{try{old===null?localStorage.removeItem(KEY):localStorage.setItem(KEY,old);load()}catch(e){fail(e)}}]])}catch(e){fail(e)}};
+ for(const id in data){if(!/^m-\d{4}-\d\d$/.test(id)||!obj(data[id]?.items))continue;for(const[k,v]of Object.entries(data[id].items))if(okItem(v)&&!have.has(k)&&!['__proto__','constructor'].includes(k)){const m='m-'+ym(v.d);((D[m]??={}).items??={})[k]={t:v.t,a:v.a,c:String(v.c),n:String(v.n||'').slice(0,120),d:v.d,at:+v.at||0};n++}}
+ const jb=data.settings?.budgets;let nb=0;if(obj(jb)){const b=(D.settings??={}).budgets??={};for(const[k]of C.chi)if(!(b[k]>0)&&Number.isFinite(jb[k])&&jb[k]>0){b[k]=jb[k];nb++}}
+ demo=null;if(!n&&!nb){show(old);toast('Sổ đã có đủ mọi khoản trong bản sao lưu này.');return}await write(D);
+ toast(`Đã khôi phục ${n} khoản`+(nb?` và ${nb} hạn mức`:''),[['Hoàn tác',()=>one(()=>write(old)).catch(fail)]])})}catch(e){fail(e)}};
 
 let ask;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('inst').hidden=false});
 $('inst').onclick=()=>{ask?.prompt();ask=null;$('inst').hidden=true};
-down={save:({filename,data})=>saveFile(filename,data,'text/csv')};
-try{localStorage.setItem('so-thu-chi/thu','1');localStorage.removeItem('so-thu-chi/thu');col=local;phase='on';load()}catch{col=null;phase='off';draw()}
-if(phase==='on')navigator.storage?.persist?.().catch(()=>{});
+down={save:async({filename,data})=>{if(await saveFile(filename,data,'text/csv')&&key)toast('Đã tải CSV. Tệp này không có mã PIN, ai có tệp cũng đọc được.')}};
+try{localStorage.setItem('so-thu-chi/thu','1');localStorage.removeItem('so-thu-chi/thu');if(env())lock();else{col=local;phase='on';load().catch(()=>{col=null;phase='off';draw()})}}catch{col=null;phase='off';draw()}
+if(phase!=='off')navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker'in navigator&&/^http/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(navigator.serviceWorker?.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>toast('App có bản mới.',[['Tải lại',()=>location.reload()]]));
 }
 </script></body></html>
